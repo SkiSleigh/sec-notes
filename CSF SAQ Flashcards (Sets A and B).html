@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSF SAQ Flashcards (Sets A and B)</title>
+<style>
+:root{--bg:#eef1f6;--surface:#fffdf8;--text:#18233b;--muted:#5a6578;--accent:#1f4e8c;--accent-t:#fff;--border:#cfd6e4;--rule:#dbe4f3;--margin:#d4503f;--good:#17744a;--bad:#b3392f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--surface:#1a2336;--text:#e8edf7;--muted:#9aa6bd;--accent:#7aa8e8;--accent-t:#0f1624;--border:#2f3b55;--rule:#243049;--margin:#e46b5a;--good:#5cc995;--bad:#f08a7f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--surface:#1a2336;--text:#e8edf7;--muted:#9aa6bd;--accent:#7aa8e8;--accent-t:#0f1624;--border:#2f3b55;--rule:#243049;--margin:#e46b5a;--good:#5cc995;--bad:#f08a7f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.stat{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--margin);border-radius:6px;min-height:320px;padding:20px 22px 22px;cursor:pointer;background-image:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-position:0 52px;font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;line-height:32px;outline-offset:3px}
+.card:focus-visible,button:focus-visible{outline:3px solid var(--accent)}
+.tag{font:600 .8rem/1 system-ui,sans-serif;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:14px}
+.front{font-size:1.25rem;line-height:32px}
+.back h4{margin:0 0 4px;font-size:1.2rem;line-height:32px}
+.back ul{margin:0;padding-left:20px}
+.back li{font-size:1.05rem}
+.hint{font:.8rem system-ui,sans-serif;color:var(--muted);margin-top:14px;line-height:1.3}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:10px 6px}
+.row .go{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.row .ok{border-color:var(--good);color:var(--good)}
+.row .no{border-color:var(--bad);color:var(--bad)}
+.tools{display:flex;justify-content:space-between;margin-top:10px;font-size:.85rem}
+.tools button{background:none;border:0;color:var(--accent);padding:4px}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.hook{font:.95rem/1.4 system-ui,sans-serif;margin-top:16px;padding:10px 12px;border-left:4px solid var(--good);background:var(--bg);border-radius:4px}
+.timer{display:block;width:100%;margin-bottom:8px;padding:8px;border:1px dashed var(--accent);background:none;color:var(--accent);border-radius:6px;font-size:.95rem}
+.timer[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>CSF Short Answer Flashcards: Sets A and B</h1>
+<p class="sub">All 40 cards: Set B (25) and Set A (15), covering every short-answer sub-question. Answers match the official answer keys. Tap the card to flip it.</p>
+<div class="chips" id="chips" role="group" aria-label="Choose a deck"></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="stat"><span id="pos"></span><span id="known"></span></div>
+<button class="timer" id="timer" hidden></button>
+<div id="stage"></div>
+<div class="row">
+<button id="prev" aria-label="Previous card">Back</button>
+<button id="flip" class="go">Flip card</button>
+<button id="next" aria-label="Next card">Next</button>
+</div>
+<div class="row">
+<button id="rev" class="no">Review again</button>
+<button id="got" class="ok">Got it</button>
+</div>
+<div class="tools">
+<button id="rapid" aria-pressed="false">Rapid fire: off</button>
+<button id="shuf" aria-pressed="false">Shuffle: off</button>
+<button id="reset">Reset progress</button>
+</div>
+<p class="hint">Keys: Space flips, arrows move, G marks Got it, R marks Review again. P pauses rapid fire. Set A cards show the marks for each question. ★ marks the Set B cards that earn the most marks. Q1 to Q5 chips show that question from both sets.</p>
+</div>
+<script>
+// [question, priority, front, back]; back lines starting with # are headings
+const HOOKS=[
+"Bait on a hook: a free USB left lying around, and curious people bite.",
+"Locked files means you can’t reach them (Availability). Scrambled files means changed (Integrity).",
+"Sitting on the server is at rest. Spreading across shared folders is in transit.",
+"Pick two of three: Technology (block USB), Policy (rules), People (training).",
+"Zero-day is a hole nobody knows about yet. Logic bomb is a trap waiting for its trigger.",
+"AES is 128 (bigger). 3DES is 64 (smaller).",
+"AES is the modern one: more key choices, faster. 3DES is the old one: slow and retired.",
+"Swap real data for believable fakes, like fake names in a test database.",
+"Hide the message itself inside a photo or song so nobody knows it exists.",
+"It learns what normal looks like, then raises the alarm on weird behavior. No virus list needed.",
+"Hash it, then lock the hash with your private key.",
+"Unlock with the public key, hash the file yourself, and check the two match.",
+"DSA only signs. It can’t encrypt.",
+"The all-rounder: signs and encrypts, built on big prime numbers.",
+"DSA with curves: same safety, smaller keys, quicker.",
+"Dates, Revoked, Trusted issuer.",
+"Is it in date? Was it cancelled (CRL/OCSP)? Does it trace back to a Root CA I trust?",
+"A health check at the door: unhealthy laptops go to the quarantine room (VLAN) until fixed.",
+"IDS is a CCTV camera that only alerts. IPS is a guard at the door who blocks.",
+"Places, People, Partners: backup site, crisis call plan, cross-trained staff or vendors.",
+"Read rules top to bottom and stop at the first match. Nothing matched? Denied.",
+"Guards can think and act but cost a lot and tire. Cameras record all day but can’t stop anyone.",
+"Gov in GovTech: the government’s own digital systems.",
+"CSA is the national cyber defender: protects CII and handles incidents.",
+"True or not, about a person, and they can be identified (alone or with other info).",
+"Unsalted + fast hash = rainbow tables and GPUs win. Salt = unique, random, per user.",
+"Asymmetric to swap the key safely, symmetric to move the data fast.",
+"Signature: only I hold my private key, so I can’t deny it. HMAC: we share the key, so either of us could have made it.",
+"No single point of failure, plus automatic failover. RAID or dual power, and active-passive.",
+"Prepare, Detect, Contain, Review. Phase 3 = stop it, clean it, restore it.",
+"Before it happens = Preventative. After it happens = Corrective.",
+"Telnet is shouting passwords across a crowded room. SSH is a locked, coded whisper on port 22.",
+"Switch off the empty sockets, or park them in a VLAN nobody uses.",
+"No USB or autorun for removable media. Lock the screen when you walk away.",
+"A tailored email to one person is spear phishing. Delivery = it arrives, Exploitation = it’s opened, Installation = RAT planted.",
+"Who are you? (Identification) Prove it. (Authentication) What can you do? (Authorization)",
+"People and paperwork = Administrative. Doors and locks = Physical. Software rules = Logical.",
+"PDPA = the rules for personal data. DNC = a “please don’t market to me” list.",
+"Computer is the victim = targeted. Computer is the tool = assisted. Computer is just the filing cabinet = incidental.",
+"Wireshark listens to the traffic. Nessus/OpenVAS knock on the doors to find weak spots."
+];
+const C=[
+["Q1(a)",1,"What social engineering technique was used when an employee plugged in an unlabeled USB drive found in a parking lot?",["#Baiting","Attacker leaves an infected physical medium (USB drive) in a public area.","Exploits human curiosity or helpfulness.","Victim plugs it into a workstation.","Autorun or malicious code is triggered and the malware infects the system."]],
+["Q1(b)",1,"Map the ransomware attack to the CIA Triad.",["#Availability (primary)","Patient files are encrypted and inaccessible to staff.","#Also possible","Confidentiality, if data was exfiltrated before encryption.","Integrity, because encryption alters file contents."]],
+["Q1(b)",1,"What states of data are affected in the ransomware scenario?",["#Data at rest","Stored files on the clinic’s file server are encrypted.","#Data in process","Files are accessed and encrypted in memory by the ransomware (official key). Some answer keys give data in transit instead, as it spreads over network shares."]],
+["Q1(b)",1,"Name two McCumber Cube countermeasure categories and examples.",["#Any two earn marks","Technology: disable USB ports and autorun (Group Policy), endpoint antimalware/EDR.","Policies/Practices: strict removable media policy, regular offline backups.","People: security awareness training."]],
+["Q1(c)",1,"Differentiate between a Zero-Day Attack and a Logic Bomb.",["#Zero-Day Attack","Exploits an unknown software vulnerability.","Occurs before a vendor releases a patch.","#Logic Bomb","Malicious code hidden within software.","Stays dormant until a trigger: date, time, or event."]],
+["Q2(a)",0,"Compare AES and 3DES block sizes.",["#AES: 128-bit blocks","#3DES: 64-bit blocks","Small 64-bit blocks leave 3DES open to Sweet32 (birthday) collisions on large data volumes."]],
+["Q2(a)",0,"Compare AES and 3DES in key size and security status.",["#AES","128, 192, or 256-bit keys.","Modern standard, faster and more secure.","#3DES","112 or 168-bit nominal keys (DES applied three times).","Much slower, deprecated legacy standard."]],
+["Q2(b)",0,"Explain Data Masking (Substitution).",["Replaces sensitive production values (names, NRIC/SSNs, card numbers) with realistic fake values from a lookup table.","Goal: protect privacy.","Common in testing and non-production databases."]],
+["Q2(b)",0,"Explain Steganography.",["Hides secret data inside ordinary carrier files (images, audio).","Goal: hide the existence of the communication itself."]],
+["Q2(c)",1,"How does UEBA detect Zero-Day attacks?",["Uses AI and machine learning.","Establishes a baseline of normal user/device behavior.","Detects anomalies: unusual logins, privilege escalation, data spikes.","Needs no known malware signatures."]],
+["Q3(a)",0,"How is a digital signature created?",["Generate a cryptographic hash of the file.","Encrypt the hash with the sender’s private key.","The encrypted hash is the digital signature."]],
+["Q3(a)",0,"How is a digital signature verified?",["Decrypt the signature with the sender’s public key.","Independently hash the downloaded file.","Compare both hashes.","A match confirms authenticity and integrity."]],
+["Q3(b)",0,"What is DSA?",["Digital Signature Algorithm.","Used only for digital signatures.","Cannot encrypt data."]],
+["Q3(b)",0,"What is RSA?",["Supports both encryption and digital signatures.","Based on large prime factorization.","Typically needs larger key sizes."]],
+["Q3(b)",0,"What is ECDSA?",["Elliptic Curve Digital Signature Algorithm.","Equivalent security with smaller keys.","Faster computation and efficient performance."]],
+["Q3(c)",0,"What three checks are performed before trusting an X.509 certificate?",["Validity period","Revocation status","Trust chain / CA signature verification"]],
+["Q3(c)",0,"Explain the three X.509 certificate validation checks.",["#Validity period","Current date falls between Valid From and Valid To.","#Revocation status","Not revoked, checked via CRL or OCSP.","#Trust chain and signature","The issuing CA’s signature is valid and chains up to a trusted Root CA.","#Subject match","The domain or Subject Alternative Name matches the server."]],
+["Q4(a)",1,"What is Network Admission Control (NAC)?",["Uses an agent or agentless scan (e.g., via 802.1X) to inspect endpoint security posture before allowing access.","Common checks: antivirus/EDR signatures, OS patch level, host firewall status, disk encryption.","Noncompliant devices go to a restricted quarantine/remediation VLAN (patch servers only) until fixed, or are blocked."]],
+["Q4(b)",1,"Compare Passive IDS and Inline IPS.",["#Passive IDS","Out-of-band, monitors mirrored/SPAN traffic.","Detects and alerts only; cannot stop first-packet attacks.","#Inline IPS","Sits directly in the traffic path.","Actively drops malicious packets in real time."]],
+["Q4(c)",0,"List three Business Continuity Plan (BCP) operational considerations.",["#Any three","Alternate work sites (hot, warm or cold sites, or remote-work setup).","Crisis communication and call trees (emergency contacts, notification procedures).","Personnel safety, succession and testing (roles, vendor SLAs, regular drills).","Also accepted: cross-training and alternative supplier agreements."]],
+["Q5(a)",1,"How do Firewall ACLs work and why is implicit deny important?",["ACLs check packet headers (source/destination IP, protocol, port) top to bottom.","Processing stops at the first matching rule.","Implicit deny blocks all unmatched traffic.","Creates a secure default-deny posture."]],
+["Q5(b)",1,"Compare Security Guards and CCTV.",["#Security guards","Advantage: human judgment, adaptability, physical intervention.","Limitation: costly, fatigue, social engineering risk.","#CCTV","Advantage: 24/7 monitoring, wide coverage, forensic evidence.","Limitation: passive only; cannot physically stop intruders."]],
+["Q5(c)",0,"What is the role of GovTech?",["Leads Singapore’s public-sector digital transformation.","Engineers and secures whole-of-government IT infrastructure, Smart Nation platforms and public digital services."]],
+["Q5(c)",0,"What is the role of CSA?",["National cybersecurity agency.","Oversees Critical Information Infrastructure (CII) protection.","Responsible for national cyber defense and incident response (SingCERT)."]],
+["Q5(c)",1,"Define Personal Data under Singapore’s PDPA.",["Data, whether true or not, about an individual.","The individual can be identified:","From the data alone, or","From the data combined with other information an organization has or is likely to access."]],
+["Q1(a) · 2 marks",0,"Why are raw, unsalted SHA-256 password hashes vulnerable to offline attacks? Give two reasons and two best practices for salting.",["#Two reasons","Rainbow tables: the same password always gives the same hash, so one pre-computed table cracks many accounts.","Fast GPU cracking: SHA-256 is built for speed, so GPUs test billions of guesses per second.","#Two salting best practices","Use a unique, cryptographically random salt for every user.","Store the salt next to the hash (it is not secret) and add a slow key-stretching algorithm such as bcrypt, Argon2, or PBKDF2."]],
+["Q1(b) · 2 marks",0,"How are symmetric and asymmetric encryption combined in a hybrid cryptosystem such as SSL/TLS? Why is neither used alone for bulk traffic?",["#How they combine","In the handshake, asymmetric encryption authenticates the server and protects the key exchange: the browser encrypts a symmetric session key with the server’s public key, and only the server’s private key can decrypt it.","Symmetric (e.g., AES) then encrypts all the bulk data with that session key.","#Why not alone","Asymmetric alone is too slow and heavy for large traffic.","Symmetric alone has a key distribution problem: how to share the key securely."]],
+["Q1(c) · 1 mark",0,"State one property a digital signature provides that an HMAC cannot, and explain why.",["#Non-repudiation","A signature uses the sender’s private key, which only the sender has, so the sender can’t deny signing.","An HMAC uses a shared secret key. Both sides hold it, so either could have created the tag."]],
+["Q2(a) · 2 marks",0,"Give two architectural principles for a High Availability system, each with a specific technical implementation.",["#1. Eliminate single points of failure","Add redundancy: RAID disks, dual power supplies, redundant servers or NICs.","#2. Reliable crossover","Automatic switch to a standby: active-passive or active-active failover clustering with heartbeat monitoring.","Bonus third principle: detect failures as they occur."]],
+["Q2(b) · 2 marks",0,"List the four phases of the Cisco incident response lifecycle in order, and state the primary objective of phase 3.",["#Four phases, in order","1. Preparation","2. Detection and Analysis","3. Containment, Eradication, and Recovery","4. Post-Incident Activity","#Phase 3 objective","Isolate affected systems to stop the spread (contain), remove the malware or root cause (eradicate), then safely restore clean systems to production (recover)."]],
+["Q2(c) · 1 mark",0,"Classify each disaster recovery control: (1) restoring a database from an immutable off-site backup after ransomware; (2) installing surge protectors and UPS in a server room.",["Restoring from backup after ransomware: Corrective (fixes the damage after the event).","Surge protectors and UPS: Preventative (stops the problem before it happens)."]],
+["Q3(a) · 1.5 marks",0,"What is the security risk of managing switches over Telnet (TCP 23)? What replaces it, and on which default port?",["#Risk","Telnet sends everything, including usernames and passwords, in plaintext, so anyone sniffing the network can read them.","#Replacement","SSH on TCP port 22 (encrypted)."]],
+["Q3(b) · 2 marks",0,"Describe two switch hardening countermeasures that stop unauthorized devices using unused ports and prevent VLAN hopping.",["Administratively shut down unused ports so nothing can connect.","Assign unused ports to an unused “parking” (blackhole) VLAN, not VLAN 1.","Disable DTP auto-negotiation to prevent VLAN hopping."]],
+["Q3(c) · 1.5 marks",0,"Name two Device Domain countermeasures for unauthorized removable media and for unattended workstations.",["Removable media: disable autorun and block or restrict USB ports (via Group Policy or endpoint management software).","Unattended workstations: enforce a password-protected automatic screen lock after a short period of inactivity."]],
+["Q4(a) · 2 marks",0,"An attacker emails a clerk posing as the CEO, with a macro-enabled invoice that installs a RAT. Name the social engineering technique and map Delivery, Exploitation and Installation.",["#Technique","Spear phishing / whaling: a tailored email aimed at one specific person, here Business Email Compromise (CEO fraud).","#Kill chain mapping","Delivery: the fake CEO email with the invoice reaches the clerk.","Exploitation: the clerk opens it and enables the macro, which runs the attacker’s code.","Installation: the macro installs the RAT (backdoor) on the clerk’s PC."]],
+["Q4(b) · 1.5 marks",0,"Distinguish Identification, Authentication and Authorization.",["Identification: claiming identity (e.g., typing a username).","Authentication: proving identity (password, fingerprint, token).","Authorization: granting permissions (what the proven user may access)."]],
+["Q4(c) · 1.5 marks",0,"Classify: (1) pre-employment background checks; (2) a mantrap at a data center entrance; (3) router ACLs filtering traffic.",["Background checks: Administrative.","Mantrap: Physical.","Router ACLs: Logical (Technical)."]],
+["Q5(a) · 2 marks",0,"What is the primary purpose of Singapore’s PDPA, and what does the Do Not Call (DNC) Registry do?",["#PDPA purpose","Governs how organizations collect, use, and disclose personal data, protecting individuals while letting organizations use data for reasonable purposes.","#DNC Registry","Individuals register their Singapore phone numbers to opt out of unsolicited marketing messages (voice calls, SMS, faxes). Organizations must check it first."]],
+["Q5(b) · 1.5 marks",0,"Classify the computer’s role in each: (1) DDoS attack on a competitor’s web server; (2) storing stolen financial records on an encrypted laptop; (3) a spreadsheet script used for accounting fraud.",["DDoS on a web server: Computer-targeted (the computer is the victim).","Stolen records on a laptop: Computer-incidental (the computer just stores evidence).","Script for fraud: Computer-assisted (the computer is a tool to commit the crime)."]],
+["Q5(c) · 1.5 marks",0,"Name one packet analyzer and one vulnerability scanner from Chapter 8. How do their functions differ in a security audit?",["Packet analyzer: Wireshark (or tcpdump). It captures and inspects live network traffic frames.","Vulnerability scanner: Nessus or OpenVAS (or Qualys). It probes systems for known weaknesses, missing patches and misconfigurations, then ranks them.","#Difference","Wireshark watches what flows across the network. A scanner actively checks the systems themselves for weak points."]]
+].map((c,i)=>({id:i+1,set:i<25?"B":"A",q:c[0],qn:c[0][1],pri:c[1],f:c[2],b:c[3],h:HOOKS[i]}));
+
+const $=id=>document.getElementById(id);
+let known={},filter="all",shuffle=false,deck=[],i=0,flipped=false,rapid=false,paused=false,tLeft=0;const TQ=8,TA=7;
+try{known=JSON.parse(localStorage.getItem("csf-saq-all-known")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("csf-saq-all-known",JSON.stringify(known))}catch(e){}}
+const FILTERS=[["all","All 40"],["B","Set B (25)"],["A","Set A (15)"],["pri","★ Priority (Set B)"],["1","Q1"],["2","Q2"],["3","Q3"],["4","Q4"],["5","Q5"],["rev","To review"]];
+
+function build(){
+  let d=C.filter(c=>filter==="all"||(filter==="pri"&&c.pri)||(filter==="rev"&&!known[c.id])||String(c.qn)===filter||c.set===filter);
+  if(shuffle){for(let k=d.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[d[k],d[j]]=[d[j],d[k]];}}
+  deck=d;i=0;flipped=false;render();
+}
+function backHTML(b){
+  let h="",open=false;
+  b.forEach(l=>{
+    if(l[0]==="#"){if(open){h+="</ul>";open=false}h+="<h4>"+l.slice(1)+"</h4>";}
+    else{if(!open){h+="<ul>";open=true}h+="<li>"+l+"</li>";}
+  });
+  return h+(open?"</ul>":"");
+}
+function render(){
+  const chips=$("chips");chips.innerHTML="";
+  FILTERS.forEach(([k,l])=>{
+    const b=document.createElement("button");b.className="chip";b.textContent=l;
+    b.setAttribute("aria-pressed",String(filter===k));
+    b.onclick=()=>{filter=k;build()};chips.appendChild(b);
+  });
+  const n=Object.keys(known).length;
+  $("fill").style.width=(n/C.length*100)+"%";
+  $("known").textContent=n+" of "+C.length+" marked Got it";
+  const st=$("stage");
+  if(!deck.length){
+    st.innerHTML='<div class="empty">No cards in this deck. Pick another deck above'+(filter==="rev"?", or you have marked every card as Got it.":".")+'</div>';
+    $("pos").textContent="";return;
+  }
+  const c=deck[i];
+  $("pos").textContent="Card "+(i+1)+" of "+deck.length;
+  st.innerHTML='<div class="card" id="card" tabindex="0" role="button" aria-label="Flip card">'
+    +'<div class="tag"><span>Set '+c.set+' · '+c.q+(c.pri?" ★":"")+'</span><span>'+(flipped?"Answer":"Question")+'</span></div>'
+    +(flipped?'<div class="back">'+backHTML(c.b)+'</div><div class="hook"><b>Memory hook:</b> '+c.h+'</div>':'<div class="front">'+c.f+'</div><div class="hint">Say your answer out loud first, then flip.</div>')
+    +'</div>';
+  $("card").onclick=flip;
+  $("flip").textContent=flipped?"Show question":"Flip card";
+  tLeft=flipped?TA:TQ;showT();
+}
+function flip(){if(!deck.length)return;flipped=!flipped;render()}
+function move(d){if(!deck.length)return;i=(i+d+deck.length)%deck.length;flipped=false;render()}
+function mark(ok){
+  if(!deck.length)return;
+  const c=deck[i];
+  if(ok)known[c.id]=1;else delete known[c.id];
+  save();
+  if(filter==="rev"&&ok){deck.splice(i,1);if(i>=deck.length)i=0;flipped=false;render()}
+  else move(1);
+}
+$("flip").onclick=flip;$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("got").onclick=()=>mark(true);$("rev").onclick=()=>mark(false);
+$("shuf").onclick=e=>{shuffle=!shuffle;e.target.textContent="Shuffle: "+(shuffle?"on":"off");e.target.setAttribute("aria-pressed",String(shuffle));build()};
+$("reset").onclick=()=>{known={};save();build()};
+document.addEventListener("keydown",e=>{
+  const btn=e.target.tagName==="BUTTON";
+  if((e.key===" "||e.key==="Enter")&&!btn){e.preventDefault();flip()}
+  else if(e.key==="ArrowRight")move(1);
+  else if(e.key==="ArrowLeft")move(-1);
+  else if(e.key==="g"||e.key==="G")mark(true);
+  else if(e.key==="r"||e.key==="R")mark(false);
+  else if(e.key==="p"||e.key==="P"){paused=!paused;showT()}
+});
+function showT(){
+  const t=$("timer");t.hidden=!rapid;
+  if(rapid)t.textContent=paused?"Paused. Tap to resume.":(flipped?"Next card in ":"Answer in ")+tLeft+"s. Tap to pause.";
+}
+setInterval(()=>{
+  if(!rapid||paused||!deck.length)return;
+  tLeft--;
+  if(tLeft<=0){if(!flipped)flip();else move(1)}else showT();
+},1000);
+$("timer").onclick=()=>{paused=!paused;showT()};
+$("rapid").onclick=e=>{rapid=!rapid;paused=false;e.target.textContent="Rapid fire: "+(rapid?"on":"off");e.target.setAttribute("aria-pressed",String(rapid));render()};
+build();
+</script>
+</body>
+</html>

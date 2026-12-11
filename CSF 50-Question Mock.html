@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSF 50-Question Mock</title>
+<style>
+:root{--bg:#eef1f6;--surface:#fffdf8;--text:#18233b;--muted:#5a6578;--accent:#1f4e8c;--accent-t:#fff;--border:#cfd6e4;--good:#17744a;--goodbg:#e3f4ea;--bad:#b3392f;--badbg:#fbe7e4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--surface:#1a2336;--text:#e8edf7;--muted:#9aa6bd;--accent:#7aa8e8;--accent-t:#0f1624;--border:#2f3b55;--good:#5cc995;--goodbg:#173a2a;--bad:#f08a7f;--badbg:#44211e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--surface:#1a2336;--text:#e8edf7;--muted:#9aa6bd;--accent:#7aa8e8;--accent-t:#0f1624;--border:#2f3b55;--good:#5cc995;--goodbg:#173a2a;--bad:#f08a7f;--badbg:#44211e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.stat{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.q{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:6px;padding:16px 16px 18px}
+.tag{font:600 .8rem/1 system-ui,sans-serif;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:12px}
+.stem{margin:0 0 14px;font-size:1.05rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:6px}
+.opt b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-size:.8rem}
+.opt:disabled{opacity:1;cursor:default;color:var(--text)}
+.opt.good{border-color:var(--good);background:var(--goodbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.why{margin-top:14px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:4px;font-size:.95rem}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;border:1px solid var(--accent);background:var(--accent);color:var(--accent-t);border-radius:6px;padding:10px 6px}
+.row button:disabled{opacity:.4;cursor:default}
+.tools{display:flex;justify-content:space-between;margin-top:10px;font-size:.85rem}
+.tools button{background:none;border:0;color:var(--accent);padding:4px}
+.empty{padding:30px 10px;text-align:center}
+.empty button{margin-top:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-t);border-radius:6px;padding:8px 14px}
+.hint{font-size:.8rem;color:var(--muted)}
+button:focus-visible{outline:3px solid var(--accent)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>50-Question Mock Test</h1>
+<p class="sub">Pick an answer to see the explanation straight away. Wrong answers go into the Missed deck. Answers match the official answer key.</p>
+<div class="chips" id="chips" role="group" aria-label="Choose a deck"></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="stat"><span id="pos"></span><span id="known"></span></div>
+<div id="stage"></div>
+<div class="row"><button id="next" disabled>Next</button></div>
+<div class="tools">
+<button id="shuf" aria-pressed="false">Shuffle: off</button>
+<button id="reset">Reset progress</button>
+</div>
+<p class="hint">Keys: A to D (or 1 to 4) pick an answer, Enter or the right arrow goes to the next question.</p>
+</div>
+<script>
+const SETS={U:"50-Question Mock"};
+// [set, number, chapter, question, options, answer index, explanation]
+const Q=[
+["U",1,0,"Which type of hacker receives permission from system owners to test security weaknesses?",["Black hat attackers","White hat attackers","Gray hat attackers","Script kiddies"],1,"White hats test systems with the owner’s permission to find and fix weaknesses."],
+["U",2,0,"What type of personal information is included in Electronic Health Records?",["Only current medical conditions","Physical health, mental health, and other personal information","Only prescription medications","Only family medical history"],1,"Electronic health records hold physical health, mental health, and other personal information."],
+["U",3,0,"What information might be found in education records besides academic performance?",["Only grades and test scores","Contact information, health records, and disciplinary reports","Only attendance and course information","Only special education programs"],1,"Education records can also hold contact details, health records, and disciplinary reports."],
+["U",4,0,"Explain the primary difference between white hat and black hat hackers in terms of their intentions.",["White hat hackers break into systems with permission to improve security, whilst black hat hackers exploit vulnerabilities for illegal gain","White hat hackers work alone whilst black hat hackers work in teams","White hat hackers target government systems whilst black hat hackers target private companies","White hat hackers use more advanced tools than black hat hackers"],0,"White hats have permission and aim to improve security. Black hats exploit for illegal gain."],
+["U",5,0,"Identify why SCADA systems in critical infrastructure sectors are particularly vulnerable to cyberattacks.",["They use the most advanced security technology available","They were designed without proper cybersecurity considerations and are increasingly connected to traditional IT systems","They only control minor industrial processes with limited impact","They are completely isolated from internet connections"],1,"SCADA systems were built without security in mind and are now increasingly connected to IT networks."],
+["U",6,0,"A small business owner discovers that their customer database has been compromised by attackers who used existing tools found online. Which type of cyber criminal would you classify as most likely responsible for this attack?",["State-sponsored attackers","Organized hackers","Amateurs or script kiddies","White hat hackers"],2,"Using ready-made tools found online is typical of amateurs or script kiddies."],
+["U",7,0,"A grey hat hacker discovers a critical vulnerability in a company’s system. Which action would you predict they are most likely to perform based on their classification?",["Immediately report it to law enforcement","Exploit it for personal financial gain","Report it only if it serves their personal agenda","Ignore the vulnerability completely"],2,"Gray hats may report a flaw, but only when it suits their own agenda."],
+["U",8,0,"A telecommunications company experiences a cyberattack that disrupts service across multiple regions. Which characteristic of modern cybersecurity threats does this scenario best demonstrate?",["Attacks only affect individual users","Cyber criminals focus only on financial data","Attacks can disrupt critical infrastructure sectors","Only government systems are vulnerable"],2,"An attack on a telecom company shows threats can disrupt critical infrastructure."],
+["U",9,0,"Which factor contributes to the growing cybersecurity threat posed by mobile devices in organisations?",["The inability to centrally manage and update mobile devices","The high cost of mobile device security software","The limited processing power of mobile devices","The lack of internet connectivity on mobile devices"],0,"Mobile devices are hard to manage and update centrally, which widens the attack surface."],
+["U",10,0,"What knowledge do internal attackers typically possess that external attackers must work to obtain?",["Knowledge of mobile device vulnerabilities","Knowledge of social engineering techniques","Knowledge of the corporate network and security countermeasures","Knowledge of IoT device connections"],2,"Insiders already know the network and its security countermeasures."],
+["U",11,0,"How do external threats typically gain access to internal resources?",["Through direct physical access to buildings","By exploiting vulnerabilities in networked devices or using social engineering","Through administrative privileges and system knowledge","By connecting infected USB devices to corporate systems"],1,"External threats exploit vulnerabilities in networked devices or use social engineering."],
+["U",12,0,"A retail organisation allows employees to use personal smartphones to access company email and customer databases. Which cybersecurity challenge would this policy most likely create?",["Increased ability to monitor and update security measures","Reduced number of devices requiring protection","Inability to centrally manage device security","Elimination of external security threats"],2,"With personal phones (BYOD), the organisation can’t centrally manage device security."],
+["U",13,0,"A university’s IT department discovers that students are connecting smart watches, fitness trackers, and gaming devices to the campus network. How should they classify the security implications of this trend?",["Reduced cybersecurity threats due to device simplicity","Increased data protection requirements and network access points","Elimination of external attack possibilities","Simplified network security management"],1,"More connected devices mean more access points and more data to protect."],
+["U",14,0,"An employee accidentally connects an infected USB device to the corporate network, allowing malware to spread throughout the organisation. Which factor primarily enabled this cybersecurity threat to affect the business?",["External attackers exploiting network vulnerabilities","Sophisticated social engineering techniques","Internal user accidentally facilitating malware introduction","Lack of professional cybersecurity certifications"],2,"A user accidentally bringing in infected media is an internal user enabling the threat."],
+["U",15,0,"A retail organisation experiences both internal and external cybersecurity incidents within the same month. How would the characteristics of damage potential differ between these two threat sources?",["External threats cause damage through superior technical knowledge","Internal threats have higher damage potential due to existing system access","External threats are more dangerous because they’re harder to identify","Both threat types have identical damage potential"],1,"Insiders already have access and system knowledge, so their potential damage is higher."],
+["U",16,0,"What does integrity refer to in cybersecurity?",["The accuracy, consistency, and trustworthiness of data","Preventing unauthorised access to information","Ensuring information is accessible when needed","Verifying the identity of users"],0,"Integrity means data is accurate, consistent, and trustworthy."],
+["U",17,0,"Identify the three states of data that cybersecurity professionals must protect.",["Personal, business, and classified information","Data at rest, data in transit, and data in process","Authentication, authorization, and accounting","Encryption, hashing, and access controls"],1,"The three states are data at rest, in transit, and in process."],
+["U",18,0,"Explain why protecting data confidentiality during transmission presents unique challenges.",["Transmitted data moves slowly and can be easily monitored","Cyber criminals can capture, save and steal data while it travels between devices","Network protocols are too complex for proper security implementation","Wireless networks cannot support encryption technologies"],1,"Data in transit can be captured, copied, and stolen as it travels between devices."],
+["U",19,0,"What is malware?",["Software designed to disrupt computer operations or gain access to computer systems without the user’s knowledge or permission","Software that helps protect computers from security threats","Software that improves computer performance and speed","Software that manages computer hardware components"],0,"Malware disrupts systems or gains access without the user’s knowledge or permission."],
+["U",20,0,"What distinguishes spear phishing from regular phishing?",["Spear phishing uses voice communication technology","Spear phishing sends customised emails to specific individuals","Spear phishing targets high-profile executives only","Spear phishing redirects users to fake websites"],1,"Spear phishing is a customised email sent to a specific person or group."],
+["U",21,0,"What is the primary characteristic of ransomware?",["It displays annoying pop-up advertisements","It holds computer systems or data captive until payment is made","It tracks user activities and collects keystrokes","It modifies operating systems to create backdoors"],1,"Ransomware holds systems or data hostage until a payment is made."],
+["U",22,0,"What distinguishes worms from viruses in terms of propagation?",["Worms spread through email whilst viruses spread through networks","Worms require user participation whilst viruses spread automatically","Worms can run independently whilst viruses require host programs","Worms are harmless whilst viruses cause damage"],2,"Worms run and spread on their own. Viruses need a host program."],
+["U",23,0,"Identify the key difference between pretexting and quid pro quo social engineering attacks.",["Pretexting involves lying to gain privileged data, while quid pro quo offers something in exchange for information","Pretexting requires physical presence, while quid pro quo uses electronic communication","Pretexting targets financial information, while quid pro quo focuses on login credentials","Pretexting uses multiple attackers, while quid pro quo involves single individuals"],0,"Pretexting lies to get data. Quid pro quo offers something in exchange for information."],
+["U",24,0,"Explain how Trojan horses differ from traditional computer viruses in their method of operation.",["Trojans replicate themselves across networks, while viruses remain on single computers","Trojans bind to non-executable files, while viruses attach to executable programs","Trojans require internet connectivity, while viruses work offline","Trojans activate immediately, while viruses wait for specific triggers"],1,"Trojans can bind to non-executable files (images, audio, games). Viruses attach to executable programs."],
+["U",25,0,"A company employee receives an urgent phone call from someone claiming to be from IT support, requesting their login credentials to fix a critical system issue. Which social engineering method should the employee classify this as?",["Pretexting","Quid pro quo","Shoulder surfing","Dumpster diving"],0,"The caller invents a story (a critical IT issue) to get the credentials. That is pretexting."]
+,
+["U",26,0,"A cybersecurity team must demonstrate how to prevent unauthorised physical access when an employee holds a door open for someone without proper credentials. Which security measure should they implement?",["Burn bags for document disposal","Mantrap system","Binocular detection systems","Email filtering systems"],1,"A mantrap lets only one person through at a time, which stops tailgating."],
+["U",27,0,"What does SMiShing stand for?",["SMS phishing","Social media phishing","Smart mobile phishing","Smartphoneishing"],0,"SMiShing is phishing carried out over SMS text messages."],
+["U",28,0,"What is a rogue access point?",["A wireless access point installed on a secure network without explicit authorisation","A legitimate access point with strong encryption","A backup access point for network redundancy","An access point that only allows guest connections"],0,"A rogue access point is installed on a network without authorisation."],
+["U",29,0,"Describe the key difference between bluejacking and bluesnarfing attacks.",["Bluejacking copies victim information while bluesnarfing sends messages","Bluejacking sends unauthorized messages while bluesnarfing copies victim information","Bluejacking works over long distances while bluesnarfing requires close proximity","Bluejacking targets computers while bluesnarfing targets mobile phones"],1,"Bluejacking sends unwanted messages. Bluesnarfing steals (copies) information from the device."],
+["U",30,0,"A company discovers an unauthorised wireless access point in their secure network that was installed by an employee to help connect mobile devices. Which security measure would best classify this situation for risk assessment purposes?",["Evil Twin attack requiring immediate network isolation","Rogue access point requiring security policy review","SMiShing attack targeting mobile device users","RF jamming disrupting legitimate wireless signals"],1,"An unauthorised AP set up by an employee is a rogue access point. The fix includes reviewing the security policy."],
+["U",31,0,"What is the main difference between symmetric and asymmetric encryption?",["Symmetric uses one key for both encryption and decryption, asymmetric uses two different keys","Symmetric is faster, asymmetric is more secure","Symmetric works with text, asymmetric works with numbers","Symmetric requires internet connection, asymmetric works offline"],0,"Symmetric: one shared key. Asymmetric: a public and private key pair."],
+["U",32,0,"Which encryption standard is described as the most popular symmetric encryption algorithm?",["DES","RSA","AES","Blowfish"],2,"AES is the most popular symmetric algorithm."],
+["U",33,0,"Which component is essential for both encrypting and decrypting messages in cryptographic systems?",["The algorithm","The key","The ciphertext","The plaintext"],1,"The key is needed to encrypt and decrypt. The algorithm itself is public."],
+["U",34,0,"Which technique allows secure message exchange without requiring a pre-shared key?",["Symmetric encryption","Block cipher encryption","Asymmetric encryption","Stream cipher encryption"],2,"Asymmetric encryption uses a public key, so no secret has to be shared in advance."],
+["U",35,0,"An online banking system wants to establish secure communication channels with customers. They need to solve the key distribution problem while maintaining strong security. Which cryptographic approach would you apply to address this challenge?",["Use symmetric encryption with identical keys for all customers","Combine asymmetric encryption for key exchange with symmetric encryption for data","Use only asymmetric encryption for all communications","Distribute physical keys to all customers in person"],1,"Hybrid approach: asymmetric to exchange the key safely, symmetric to protect the bulk data fast."],
+["U",36,0,"What is steganography?",["A method that encrypts data using mathematical algorithms","A technique that conceals data in another file such as a graphic, audio, or text file","A process that compresses files to reduce their size","A system that backs up important data to prevent loss"],1,"Steganography hides data inside another file, such as an image, audio, or text file."],
+["U",37,0,"What does AI in cybersecurity refer to?",["The replacement of all human cybersecurity professionals with machines","The application of intelligent algorithms and machine learning techniques to enhance threat detection, prevention, and response","A system that only monitors network traffic for suspicious activity","Software that creates stronger passwords for user accounts"],1,"AI in cybersecurity applies intelligent algorithms and machine learning to detect, prevent, and respond to threats."],
+["U",38,0,"Which component controls the hiding process in steganography?",["The cover-text or cover-image","The embedded data message","The stego-key","The stego-image output"],2,"The stego-key controls the hiding (and later extracting) process."],
+["U",39,0,"Identify what steganalysis aims to accomplish.",["Create better steganographic hiding techniques","Discover that hidden information exists","Compress image files to save storage space","Improve image quality and resolution"],1,"Steganalysis tries to discover that hidden information exists."],
+["U",40,0,"A teenager wants to communicate secretly with friends on social media while keeping parents unaware of the real message meaning. Which steganography technique would be most appropriate?",["Least Significant Bits method","Social steganography","Cover-image embedding","Stego-key encryption"],1,"Social steganography hides the real meaning in plain sight so only friends understand it."],
+["U",41,0,"What does HMAC add to standard hashing algorithms?",["Faster processing speed","Larger output size","A secret key for authentication","Compression capabilities"],2,"HMAC adds a secret key to the hash, which gives authentication."],
+["U",42,0,"Identify the main purpose of using hash functions for data integrity verification.",["To encrypt sensitive data during transmission","To compress large files into smaller storage formats","To detect if data has been changed or altered","To authenticate user identities during login processes"],2,"A hash shows whether data has changed."],
+["U",43,0,"Identify why hash functions alone cannot prevent deliberate data tampering.",["Hash functions process data too slowly to detect real-time changes","Anyone can compute a new hash for altered data using the same function","Hash functions only work with small amounts of data","Hash functions cannot detect changes in binary data formats"],1,"Anyone can recompute a fresh hash for altered data. A keyed hash (HMAC) or a signature is needed."],
+["U",44,0,"What is the primary purpose of a digital signature?",["To encrypt the entire message content","To check the authenticity and integrity of a message or document","To compress large files for faster transmission","To create backup copies of important documents"],1,"A digital signature checks authenticity and integrity."],
+["U",45,0,"Bob receives a digitally signed document from Alice. To verify the signature’s authenticity, which key should he use?",["Alice’s private key","Alice’s public key","Bob’s private key","Bob’s public key"],1,"Alice signs with her private key. Bob verifies with her public key."],
+["U",46,0,"A network administrator wants to implement a system that can immediately stop malicious packets from entering the trusted network. Which technology would best perform this function?",["Intrusion Detection System (IDS)","Network Admission Control (NAC)","Intrusion Prevention System (IPS)","Network monitoring software"],2,"An IPS sits inline and blocks malicious packets. An IDS only detects and alerts."],
+["U",47,0,"What is the first stage of the Cyber Kill Chain?",["Reconnaissance","Weaponization","Delivery","Exploitation"],0,"Reconnaissance is stage one, followed by Weaponization, Delivery, and Exploitation."],
+["U",48,0,"What does Microsoft Baseline Security Analyzer (MBSA) assess?",["Network traffic patterns and bandwidth usage","Missing security updates and security misconfigurations","Physical access controls and door locks","Employee training completion rates"],1,"MBSA checks for missing security updates and misconfigurations."],
+["U",49,0,"Which security measure helps manage device threats by preventing unauthorised access during periods of inactivity?",["Disabling administrative rights for users","Enabling screen lockout during times of inactivity","Implementing automated antivirus solutions","Deactivating CD, DVD, and USB ports"],1,"Screen lockout stops others from using an unattended workstation."],
+["U",50,0,"What countermeasure would you use to prevent social engineering attacks that target your organization’s security procedures and office policies?",["Disable administrative rights for users","Implement automated antivirus solutions","Conduct security awareness training regularly","Deactivate all CD and DVD ports"],2,"Regular security awareness training helps staff resist social engineering."]
+/*MORE*/
+].map(q=>({set:q[0],id:q[0]+q[1],n:q[1],ch:q[2],s:q[3],o:q[4],a:q[5],w:q[6]}));
+
+const $=id=>document.getElementById(id);
+let st={};try{st=JSON.parse(localStorage.getItem("csf-mcq-50")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("csf-mcq-50",JSON.stringify(st))}catch(e){}};
+let filter="all",shuf=false,deck=[],i=0,pick=null,right=0,done=0;
+function build(){
+  let d=Q.filter(q=>filter==="all"||(filter==="miss"?st[q.id]===0:q.set===filter));
+  if(shuf)for(let k=d.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[d[k],d[j]]=[d[j],d[k]]}
+  deck=d;i=0;pick=null;right=0;done=0;render();
+}
+function render(){
+  const ch=$("chips");ch.innerHTML="";
+  [["all","All "+Q.length],...Object.keys(SETS).map(k=>[k,SETS[k]]),["miss","Missed"]].forEach(([k,l])=>{
+    const b=document.createElement("button");b.className="chip";b.textContent=l;
+    b.setAttribute("aria-pressed",String(filter===k));b.onclick=()=>{filter=k;build()};ch.appendChild(b);
+  });
+  const ok=Object.values(st).filter(v=>v===1).length;
+  $("fill").style.width=(ok/Q.length*100)+"%";
+  $("known").textContent=ok+" of "+Q.length+" answered correctly";
+  const s=$("stage"),nx=$("next");
+  if(!deck.length){
+    s.innerHTML='<div class="empty">'+(filter==="miss"?"No missed questions. Nice work.":"No questions in this deck.")+'</div>';
+    $("pos").textContent="";nx.disabled=true;return;
+  }
+  if(i>=deck.length){
+    s.innerHTML='<div class="empty"><h2>Finished: '+right+' of '+done+' correct</h2><button id="again">Restart this deck</button> <button id="miss">Practise missed</button></div>';
+    $("again").onclick=build;$("miss").onclick=()=>{filter="miss";build()};
+    $("pos").textContent="Done";nx.disabled=true;nx.textContent="Next";return;
+  }
+  const q=deck[i];
+  $("pos").textContent="Question "+(i+1)+" of "+deck.length;
+  let h='<div class="q"><div class="tag"><span>'+SETS[q.set]+' · Q'+q.n+'</span><span>'+(q.ch?"Ch. "+q.ch:"")+'</span></div><p class="stem">'+q.s+'</p><div class="opts">';
+  q.o.forEach((o,k)=>{
+    let c="opt";if(pick!==null){if(k===q.a)c+=" good";else if(k===pick)c+=" bad"}
+    h+='<button class="'+c+'" data-k="'+k+'"'+(pick!==null?" disabled":"")+'><b>'+"ABCD"[k]+'</b><span>'+o+'</span></button>';
+  });
+  h+='</div>';
+  if(pick!==null)h+='<div class="why"><b>'+(pick===q.a?"Correct. ":"Not quite. The answer is "+"ABCD"[q.a]+". ")+'</b>'+q.w+'</div>';
+  s.innerHTML=h+'</div>';
+  s.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  nx.disabled=pick===null;nx.textContent=i===deck.length-1?"Finish":"Next";
+}
+function choose(k){
+  const q=deck[i];if(pick!==null||!q)return;
+  pick=k;const ok=k===q.a;st[q.id]=ok?1:0;save();done++;if(ok)right++;render();
+}
+function next(){if(pick===null)return;i++;pick=null;render()}
+$("next").onclick=next;
+$("shuf").onclick=e=>{shuf=!shuf;e.target.textContent="Shuffle: "+(shuf?"on":"off");e.target.setAttribute("aria-pressed",String(shuf));build()};
+$("reset").onclick=()=>{st={};save();build()};
+document.addEventListener("keydown",e=>{
+  const k="abcd".indexOf(e.key.toLowerCase());const n="1234".indexOf(e.key);
+  if(k>-1&&e.key.length===1)choose(k);else if(n>-1)choose(n);
+  else if(e.key==="Enter"&&e.target.tagName!=="BUTTON"||e.key==="ArrowRight")next();
+});
+build();
+</script>
+</body>
+</html>

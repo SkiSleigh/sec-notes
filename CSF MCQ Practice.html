@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSF MCQ Practice</title>
+<style>
+:root{--bg:#eef1f6;--surface:#fffdf8;--text:#18233b;--muted:#5a6578;--accent:#1f4e8c;--accent-t:#fff;--border:#cfd6e4;--good:#17744a;--goodbg:#e3f4ea;--bad:#b3392f;--badbg:#fbe7e4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--surface:#1a2336;--text:#e8edf7;--muted:#9aa6bd;--accent:#7aa8e8;--accent-t:#0f1624;--border:#2f3b55;--good:#5cc995;--goodbg:#173a2a;--bad:#f08a7f;--badbg:#44211e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--surface:#1a2336;--text:#e8edf7;--muted:#9aa6bd;--accent:#7aa8e8;--accent-t:#0f1624;--border:#2f3b55;--good:#5cc995;--goodbg:#173a2a;--bad:#f08a7f;--badbg:#44211e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:1.2rem;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-t);border-color:var(--accent)}
+.bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.stat{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.q{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:6px;padding:16px 16px 18px}
+.tag{font:600 .8rem/1 system-ui,sans-serif;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:12px}
+.stem{margin:0 0 14px;font-size:1.05rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:6px}
+.opt b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:grid;place-items:center;font-size:.8rem}
+.opt:disabled{opacity:1;cursor:default;color:var(--text)}
+.opt.good{border-color:var(--good);background:var(--goodbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.why{margin-top:14px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:4px;font-size:.95rem}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{flex:1;border:1px solid var(--accent);background:var(--accent);color:var(--accent-t);border-radius:6px;padding:10px 6px}
+.row button:disabled{opacity:.4;cursor:default}
+.tools{display:flex;justify-content:space-between;margin-top:10px;font-size:.85rem}
+.tools button{background:none;border:0;color:var(--accent);padding:4px}
+.empty{padding:30px 10px;text-align:center}
+.empty button{margin-top:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-t);border-radius:6px;padding:8px 14px}
+.hint{font-size:.8rem;color:var(--muted)}
+button:focus-visible{outline:3px solid var(--accent)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>CSF MCQ Practice</h1>
+<p class="sub">Pick an answer to see the explanation straight away. Wrong answers go into the Missed deck. Answers match the official answer keys.</p>
+<div class="chips" id="chips" role="group" aria-label="Choose a deck"></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="stat"><span id="pos"></span><span id="known"></span></div>
+<div id="stage"></div>
+<div class="row"><button id="next" disabled>Next</button></div>
+<div class="tools">
+<button id="shuf" aria-pressed="false">Shuffle: off</button>
+<button id="reset">Reset progress</button>
+</div>
+<p class="hint">Keys: A to D (or 1 to 4) pick an answer, Enter or the right arrow goes to the next question.</p>
+</div>
+<script>
+const SETS={B:"Set B · Section A",A:"Set A · Section A"};
+// [set, number, chapter, question, options, answer index, explanation]
+const Q=[
+["B",1,1,"A security researcher discovers an unpatched flaw in a popular smart home router and sells the exploit details to the highest bidder on the open market rather than reporting it to the vendor. Which type of attacker does this describe?",["Gray Hat Hacker","Vulnerability Broker","Script Kiddie","Hacktivist"],1,"Vulnerability brokers find exploits and sell them to the highest bidder (governments, vendors, or criminal markets) instead of disclosing them responsibly."],
+["B",2,1,"Under the NICE Cybersecurity Workforce Framework, which category covers professionals who design, build, and configure secure IT systems, software, and network architectures?",["Securely Provision","Investigate","Collect and Operate","Oversee and Govern"],0,"Securely Provision: conceptualizing, designing, procuring, and building secure IT systems and networks."],
+["B",3,2,"Which principle of the CIA Triad is directly violated when an unauthorized employee alters salary figures inside an HR payroll database?",["Confidentiality","Integrity","Availability","Non-repudiation"],1,"Integrity keeps data accurate, trustworthy, and unaltered by unauthorized users."],
+["B",4,2,"In the ISO/IEC 27001 continual improvement model (PDCA cycle), during which phase does an organization monitor and measure security controls against policy objectives and report the results to management?",["Plan","Do","Check","Act"],2,"Check: monitor, measure, and audit controls against policy objectives."],
+["B",5,3,"Which type of malware modifies core operating system files or kernel drivers so that an attacker can maintain hidden, privileged administrative access while concealing malicious processes from antivirus tools?",["Adware","Rootkit","Logic Bomb","Scareware"],1,"A rootkit modifies kernel drivers or core system binaries to hide attacker processes, files, and persistent admin access."],
+["B",6,3,"An attacker obtains a massive list of leaked username-and-password pairs from a breached third-party gaming site and uses an automated tool to test those exact pairs against an online banking portal. What is this attack called?",["Password Spraying","Credential Stuffing","Cross-Site Scripting (XSS)","ARP Spoofing"],1,"Credential stuffing automatically replays breached username/password pairs on another site, exploiting password reuse."],
+["B",7,4,"How does a stream cipher differ from a block cipher in the way it processes plaintext?",["A stream cipher encrypts plaintext one bit or one byte at a time, whereas a block cipher encrypts fixed-length chunks (such as 64 or 128 bits) at once.","A stream cipher uses asymmetric public keys, whereas a block cipher uses a single pre-shared key.","A stream cipher always pads output to 512-bit multiples, whereas a block cipher never increases data size.","A stream cipher is only used for data at rest, whereas a block cipher can only be used over wireless links."],0,"Stream ciphers work bit by bit or byte by byte (e.g., RC4). Block ciphers work on fixed-size blocks (e.g., AES 128-bit)."],
+["B",8,4,"Which asymmetric cryptographic algorithm relies on the mathematical properties of elliptic curves to provide equivalent security to RSA while using significantly smaller key sizes and less computational overhead?",["3DES","Blowfish","Elliptic Curve Cryptography (ECC)","IDEA"],2,"ECC gives RSA-equivalent security with much smaller keys and lower CPU and battery use. The other three are symmetric."],
+["B",9,4,"In a 24-bit RGB color image, how many hidden bits can be embedded inside a single pixel using standard Least Significant Bit (LSB) steganography without altering the visual appearance to the human eye?",["1 bit","3 bits (1 bit per red, green, and blue color channel)","8 bits","24 bits"],1,"A pixel has three 8-bit channels (R, G, B). Changing the last bit of each embeds 3 bits invisibly."],
+["B",10,5,"A digital forensics investigator creates a bit-for-bit clone of a suspect’s hard drive and verifies that the SHA-256 hash of the clone matches the SHA-256 hash of the original drive. What forensic property does this establish?",["Non-repudiation","Fixity","Key Stretching","Steganalysis"],1,"Fixity: the evidence has stayed unchanged and identical to the original, proven by matching hashes."],
+["B",11,5,"How do Rainbow Tables improve upon standard pre-computed password lookup tables for attackers?",["They bypass the need to know the hashing algorithm used by the target server.","They sacrifice hash-cracking speed to drastically reduce storage space, allowing solutions for far more hashes to fit in the same disk space.","They automatically decrypt salted passwords without needing the salt string.","They intercept salted hashes in real time during TLS handshakes."],1,"Time-memory trade-off: hash chains and reduction functions save storage at the cost of extra computation during lookup."],
+["B",12,5,"Why do modern Public Key Infrastructures (PKIs) use a two-tier hierarchy with an offline Root CA and an online Subordinate CA?",["Because offline Root CAs run faster than online servers when issuing thousands of daily user certificates.","If the online Subordinate CA is compromised, the offline Root CA can revoke it and sign a replacement subordinate certificate without forcing users to reinstall the Root CA certificate on every client device.","Because X.509 standards prohibit a single CA from signing more than 100 certificates.","So that symmetric session keys can be stored in plaintext on the Subordinate CA."],1,"Keeping the Root CA offline protects the trust anchor. A breached subordinate can be revoked and replaced without touching client devices."],
+["B",13,6,"What is the primary trade-off an organization faces when attempting to engineer and sustain a “five nines” (99.999%) high availability environment?",["It eliminates the need for an incident response plan or off-site backups.","Adding extra redundant hardware significantly increases financial costs and configuration complexity, which itself introduces more moving parts that can fail.","It restricts the organization to using only open-source operating systems.","It increases allowable annual downtime to over 8 hours per year."],1,"Five nines needs expensive full redundancy, which adds complexity and new possible failure points."],
+["B",14,6,"During which phase of the incident response lifecycle does the CSIRT analyze root causes, evaluate how well containment worked, and ask “What preventive measures need strengthening?” to update the response plan?",["Preparation","Detection and Analysis","Containment, Eradication, and Recovery","Post-Incident Follow-Up"],3,"Post-Incident Follow-Up is the “lessons learned” phase: root cause review and strengthening defenses."],
+["B",15,6,"Which IT disaster recovery control category includes firewalls, encryption, security awareness training, and risk assessments designed to stop an unwanted event from occurring in the first place?",["Preventative Controls","Detective Controls","Corrective Controls","Compensating Controls"],0,"Preventative controls stop an incident before it happens."],
+["B",16,7,"Which host-based security utility scans Microsoft Windows systems to identify missing security patches, blank or weak passwords, enabled guest accounts, and insecure firewall or registry settings?",["Wireshark","Microsoft Baseline Security Analyzer (MBSA)","Deep Freeze","Ettercap"],1,"MBSA scans for missing patches, weak passwords, and insecure OS, IIS, and SQL settings."],
+["B",17,7,"An administrator wants to encrypt a removable USB flash drive on a Windows workstation that lacks a hardware TPM chip. Which Windows feature should be used?",["Encrypting File System (EFS)","BitLocker To Go","Standard BitLocker Drive Encryption","Dynamic Trunking Protocol (DTP)"],1,"BitLocker To Go encrypts removable drives using a password or smart card, with no TPM needed."],
+["B",18,7,"When evaluating biometric access control systems for a high-security data center where keeping impostors out is the top priority, which error type is considered the most critical security failure?",["Type I Error (False Rejection Rate)","Type II Error (False Acceptance Rate)","Crossover Error Rate (CER)","Enrollment Latency Error"],1,"Type II (false acceptance) lets an impostor in, which is the worst security failure."],
+["B",19,8,"Which ethical perspective judges whether an action is right or wrong based on whether it respects an individual’s fundamental entitlements to truth, privacy, safety, and fair treatment under the law?",["Utilitarian Ethics","The Rights Approach","The Common-Good Approach","Situational Ethics"],1,"The Rights Approach asks whether an action respects fundamental human and legal rights."],
+["B",20,8,"Which open-source Linux security distribution comes pre-loaded with more than 300 penetration testing and security auditing tools for testing organizational networks?",["Ubuntu Server","Red Hat Enterprise Linux","Kali Linux","Fedora Workstation"],2,"Kali Linux is the Debian-based penetration testing distribution bundled with hundreds of security tools."]
+,
+["A",1,1,"Which category of threat actor primarily targets systems to promote a political, ideological, or social cause, often through website defacement or DDoS attacks, rather than direct financial theft?",["Script Kiddie","Vulnerability Broker","Hacktivist","State-Sponsored Actor"],2,"Hacktivists attack to promote a political, ideological, or social cause, not for direct financial gain."],
+["A",2,1,"Under the NICE Cybersecurity Workforce Framework, which specialty category focuses on identifying, analyzing, and mitigating threats to internal IT systems and networks before attacks succeed?",["Protect and Defend","Operate and Maintain","Analyze","Securely Provision"],0,"Protect and Defend identifies, analyzes, and mitigates threats to internal IT systems and networks."],
+["A",3,2,"In the three-dimensional McCumber Cybersecurity Cube, what are the three foundational dimensions?",["Prevention, Detection, and Response","Security Principles (CIA), States of Data, and Countermeasures","Hardware, Software, and Network Perimeters","Identification, Authentication, and Authorization"],1,"The cube’s three dimensions: security principles (CIA), states of data, and countermeasures."],
+["A",4,2,"Which ISO/IEC 27000 family standard specifically defines the auditable requirements for establishing, implementing, maintaining, and continually improving an Information Security Management System (ISMS)?",["ISO/IEC 27000","ISO/IEC 27001","ISO/IEC 27002","ISO/IEC 27005"],1,"ISO/IEC 27001 sets the auditable requirements for an ISMS. 27002 is the guidance on controls."],
+["A",5,3,"How does a computer worm fundamentally differ from a traditional computer virus?",["A worm requires a user to execute an infected host file to spread, whereas a virus spreads automatically.","A worm disguises itself as legitimate software, whereas a virus encrypts user files for ransom.","A worm replicates and spreads independently across networks without needing a host file or human interaction.","A worm modifies the OS kernel to hide its presence, whereas a virus only affects browser cookies."],2,"Worms spread on their own across networks. Viruses need a host file and a user action."],
+["A",6,3,"An attacker compromises a popular local industry blog that employees of a target company frequently visit, injecting malicious code to infect their browsers. What type of attack is this?",["Baiting","Pretexting","Watering Hole Attack","Spear Phishing"],2,"A watering hole attack infects a site the target group visits often."],
+["A",7,4,"Which statement accurately describes the modern cryptographic principle regarding algorithm secrecy versus key secrecy?",["Both the algorithm and the cryptographic key must remain proprietary and hidden from the public.","Modern algorithms are publicly known and vetted; security relies entirely on the secrecy and strength of the cryptographic keys.","Symmetric algorithms rely on hidden formulas, whereas asymmetric algorithms rely on public keys.","Cryptanalysis proves that proprietary algorithms are mathematically impossible to reverse-engineer."],1,"Algorithms are public and tested by everyone. Only the key has to stay secret and strong."],
+["A",8,4,"Which data masking technique derives a substitution set from the same column of data within a database table so that test records retain realistic formatting without exposing real individuals’ records?",["Nulling out","Shuffling","Least Significant Bit (LSB) insertion","Social steganography"],1,"Shuffling swaps real values around within the same column, so the data looks real but no longer matches the right person."],
+["A",9,4,"Why is data “in use” (actively being processed in system RAM) considered one of the hardest states to protect?",["Asymmetric encryption cannot be applied to volatile memory modules.","Data must be decrypted into plaintext in system memory so the CPU and user can read or modify it.","Data in RAM is automatically mirrored to unencrypted swap files on external networks.","Hardware TPM chips block all access controls while memory registers are active."],1,"To be processed, data has to be readable plaintext in memory, so it is exposed."],
+["A",10,5,"In 2012, the authors of the Flame malware forged a fraudulent Windows code-signing certificate by exploiting a collision vulnerability in which hashing algorithm?",["SHA-256","SHA-512","MD5","HMAC-SHA1"],2,"Flame used an MD5 collision to forge a Microsoft code-signing certificate. MD5 is broken for this purpose."],
+["A",11,5,"What additional security guarantee does a Keyed-Hash Message Authentication Code (HMAC) provide over a standard unkeyed cryptographic hash like SHA-256?",["Confidentiality of the message payload","Authentication of the message origin using a shared secret key","Non-repudiation via asymmetric public-key verification","Compression of large binary files prior to transmission"],1,"HMAC mixes a shared secret key into the hash, so it proves the sender and that nothing changed. It is not non-repudiation, because the key is shared."],
+["A",12,5,"During a TLS/HTTPS handshake, Bob’s web browser receives Alice’s digital certificate, validates it, generates a unique symmetric session key, and encrypts that session key before sending it back. Which key does Bob’s browser use to encrypt the session key?",["Bob’s private key","The Root CA’s private key","Alice’s public key (from her certificate)","Alice’s private key"],2,"The browser locks the session key with Alice’s public key. Only Alice’s private key can unlock it."],
+["A",13,6,"An organization requires “five nines” (99.999%) high availability for its core emergency dispatch system. Approximately how much total planned and unplanned downtime is permitted per year?",["53 minutes","5.26 minutes","4 hours 23 minutes","87 hours 36 minutes"],1,"Five nines allows about 5.26 minutes of downtime per year."],
+["A",14,6,"Which security device operates inline, analyzes packet payloads using signatures and protocol analysis, and immediately blocks single-packet attacks before they reach the trusted internal network?",["Passive Intrusion Detection System (IDS)","Network Admission Control (NAC)","Intrusion Prevention System (IPS)","Switched Port Analyzer (SPAN)"],2,"An inline IPS inspects traffic and drops malicious packets in real time. A passive IDS only alerts."],
+["A",15,6,"How does Business Continuity Planning (BCP) differ in scope from a Disaster Recovery Plan (DRP)?",["A DRP focuses on restoring damaged IT systems and facilities, whereas a BCP is broader and ensures all critical business processes continue operating (such as relocating personnel to alternate sites) until normal operations return.","A BCP only applies to natural disasters, whereas a DRP only applies to cyberattacks.","A DRP is created by senior management, whereas a BCP is executed strictly by hardware vendors.","A BCP eliminates the need for off-site backups, whereas a DRP requires daily tape rotation."],0,"DRP restores IT. BCP is wider: it keeps the whole business running until things are back to normal."],
+["A",16,7,"According to the Lockheed Martin Cyber Kill Chain, what happens during the Weaponization stage?",["The attacker harvests email addresses and network maps from public sources.","The attacker couples an exploit with a backdoor or malicious payload into a deliverable file.","The attacker emails the malicious attachment to the target organization’s finance team.","The malware opens a persistent outbound channel to the attacker’s command server."],1,"Weaponization packages the exploit and payload into a deliverable file. Reconnaissance comes before it and Delivery after."],
+["A",17,7,"Which Windows security feature encrypts an entire drive volume and relies on a Trusted Platform Module (TPM) chip to verify system boot integrity?",["Encrypting File System (EFS)","BitLocker Drive Encryption","Microsoft Baseline Security Analyzer (MBSA)","Deep Freeze"],1,"BitLocker encrypts the whole volume and uses the TPM to check boot integrity. EFS encrypts only files and folders."],
+["A",18,7,"In biometric authentication, a system mistakenly rejects an authorized employee whose fingerprint is slightly smudged. What type of biometric error has occurred?",["Type I Error (False Rejection Rate)","Type II Error (False Acceptance Rate)","Crossover Error Rate (CER)","Clipping Level Violation"],0,"Type I is a false rejection: a real user is blocked. Type II (false acceptance) is the dangerous one."],
+["A",19,8,"Which ethical framework, developed by Jeremy Bentham and John Stuart Mill, states that an action is ethical if it produces the greatest amount of good over harm?",["The Rights Approach","The Common-Good Approach","Utilitarian Ethics","Regulatory Compliance Ethics"],2,"Utilitarian ethics: the right action is the one that does the most good and the least harm."],
+["A",20,8,"A cybersecurity specialist is hired with written permission to actively exploit vulnerabilities on a client’s web server to prove whether sensitive customer records can be accessed. How does this differ from vulnerability scanning?",["Vulnerability scanning requires Kali Linux, whereas penetration testing only uses passive packet sniffers.","Vulnerability scanning only identifies and ranks potential weaknesses, whereas penetration testing actively exploits weaknesses to gain access.","Vulnerability scanning is illegal without a warrant, whereas penetration testing is unrestricted.","Vulnerability scanning captures live network frames, whereas penetration testing checks password complexity."],1,"A scan finds and ranks weaknesses. A penetration test actually exploits them to prove the impact."]
+/*MORE*/
+].map(q=>({set:q[0],id:q[0]+q[1],n:q[1],ch:q[2],s:q[3],o:q[4],a:q[5],w:q[6]}));
+
+const $=id=>document.getElementById(id);
+let st={};try{st=JSON.parse(localStorage.getItem("csf-mcq")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("csf-mcq",JSON.stringify(st))}catch(e){}};
+let filter="all",shuf=false,deck=[],i=0,pick=null,right=0,done=0;
+function build(){
+  let d=Q.filter(q=>filter==="all"||(filter==="miss"?st[q.id]===0:q.set===filter));
+  if(shuf)for(let k=d.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[d[k],d[j]]=[d[j],d[k]]}
+  deck=d;i=0;pick=null;right=0;done=0;render();
+}
+function render(){
+  const ch=$("chips");ch.innerHTML="";
+  [["all","All "+Q.length],...Object.keys(SETS).map(k=>[k,SETS[k]]),["miss","Missed"]].forEach(([k,l])=>{
+    const b=document.createElement("button");b.className="chip";b.textContent=l;
+    b.setAttribute("aria-pressed",String(filter===k));b.onclick=()=>{filter=k;build()};ch.appendChild(b);
+  });
+  const ok=Q.filter(q=>st[q.id]===1).length;
+  $("fill").style.width=(ok/Q.length*100)+"%";
+  $("known").textContent=ok+" of "+Q.length+" answered correctly";
+  const s=$("stage"),nx=$("next");
+  if(!deck.length){
+    s.innerHTML='<div class="empty">'+(filter==="miss"?"No missed questions. Nice work.":"No questions in this deck.")+'</div>';
+    $("pos").textContent="";nx.disabled=true;return;
+  }
+  if(i>=deck.length){
+    s.innerHTML='<div class="empty"><h2>Finished: '+right+' of '+done+' correct</h2><button id="again">Restart this deck</button> <button id="miss">Practise missed</button></div>';
+    $("again").onclick=build;$("miss").onclick=()=>{filter="miss";build()};
+    $("pos").textContent="Done";nx.disabled=true;nx.textContent="Next";return;
+  }
+  const q=deck[i];
+  $("pos").textContent="Question "+(i+1)+" of "+deck.length;
+  let h='<div class="q"><div class="tag"><span>'+SETS[q.set]+' · Q'+q.n+'</span><span>'+(q.ch?"Ch. "+q.ch:"")+'</span></div><p class="stem">'+q.s+'</p><div class="opts">';
+  q.o.forEach((o,k)=>{
+    let c="opt";if(pick!==null){if(k===q.a)c+=" good";else if(k===pick)c+=" bad"}
+    h+='<button class="'+c+'" data-k="'+k+'"'+(pick!==null?" disabled":"")+'><b>'+"ABCD"[k]+'</b><span>'+o+'</span></button>';
+  });
+  h+='</div>';
+  if(pick!==null)h+='<div class="why"><b>'+(pick===q.a?"Correct. ":"Not quite. The answer is "+"ABCD"[q.a]+". ")+'</b>'+q.w+'</div>';
+  s.innerHTML=h+'</div>';
+  s.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  nx.disabled=pick===null;nx.textContent=i===deck.length-1?"Finish":"Next";
+}
+function choose(k){
+  const q=deck[i];if(pick!==null||!q)return;
+  pick=k;const ok=k===q.a;st[q.id]=ok?1:0;save();done++;if(ok)right++;render();
+}
+function next(){if(pick===null)return;i++;pick=null;render()}
+$("next").onclick=next;
+$("shuf").onclick=e=>{shuf=!shuf;e.target.textContent="Shuffle: "+(shuf?"on":"off");e.target.setAttribute("aria-pressed",String(shuf));build()};
+$("reset").onclick=()=>{st={};save();build()};
+document.addEventListener("keydown",e=>{
+  const k="abcd".indexOf(e.key.toLowerCase());const n="1234".indexOf(e.key);
+  if(k>-1&&e.key.length===1)choose(k);else if(n>-1)choose(n);
+  else if(e.key==="Enter"&&e.target.tagName!=="BUTTON"||e.key==="ArrowRight")next();
+});
+build();
+</script>
+</body>
+</html>
